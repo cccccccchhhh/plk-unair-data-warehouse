@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- Sumber data XMLA untuk dashboard PLK UNAIR: cube Mondrian di atas dw_plk_unair -->
+<DataSources>
+    <DataSource>
+        <DataSourceName>Provider=Mondrian;DataSource=PLK_UNAIR;</DataSourceName>
+        <DataSourceDescription>Data warehouse PLK UNAIR</DataSourceDescription>
+        <URL>http://localhost:8080/mondrian-plk/xmla</URL>
+        <DataSourceInfo>Provider=mondrian;Jdbc=jdbc:mysql://localhost:3306/dw_plk_unair;JdbcUser=root;JdbcPassword=;JdbcDrivers=com.mysql.jdbc.Driver</DataSourceInfo>
+        <ProviderName>Mondrian</ProviderName>
+        <ProviderType>MDP</ProviderType>
+        <AuthenticationMode>Unauthenticated</AuthenticationMode>
+        <Catalogs>
+            <Catalog name="PLK UNAIR">
+                <Definition>file:/C:/xampp/tomcat/webapps/mondrian-plk/WEB-INF/schema/plk_unair_olap.xml</Definition>
+            </Catalog>
+        </Catalogs>
+    </DataSource>
+</DataSources>

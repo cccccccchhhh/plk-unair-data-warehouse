@@ -1,0 +1,97 @@
+-- UJI CUBE PLK UNAIR (dijalankan dari atas ke bawah). Pemisah antar query: baris ----
+-- U1. Total keseluruhan cube Kunjungan
+select {[Measures].[Jumlah Hadir],[Measures].[Total Durasi Menit],[Measures].[Rata-rata Durasi Menit]} on columns
+from [Kunjungan]
+----
+-- U2. Drill-down waktu level 1: Tahun
+select {[Measures].[Jumlah Hadir]} on columns,
+  {[Waktu].[Tahun].Members} on rows
+from [Kunjungan]
+----
+-- U3. Drill-down waktu level 2: Kuartal pada 2026
+select {[Measures].[Jumlah Hadir],[Measures].[Rata-rata Durasi Menit]} on columns,
+  {[Waktu].[2026].Children} on rows
+from [Kunjungan]
+----
+-- U4. Drill-down waktu level 3: Bulan pada Kuartal 3 2026
+select {[Measures].[Jumlah Hadir]} on columns,
+  {[Waktu].[2026].[3].Children} on rows
+from [Kunjungan]
+----
+-- U5. Drill-down waktu level 4: Tanggal pada September 2026 (10 hari pertama)
+select {[Measures].[Jumlah Hadir]} on columns,
+  Head({[Waktu].[2026].[3].[September].Children}, 10) on rows
+from [Kunjungan]
+----
+-- U6. Kunjungan per poli dipecah per penjaminan (padanan query 5.1 di skrip SQL)
+select {[Penjaminan].[Penjaminan].Members} on columns,
+  {[Dokter].[Poli].Members} on rows
+from [Kunjungan]
+where [Measures].[Jumlah Hadir]
+----
+-- U7. Kuartal x Poli, beberapa ukuran
+select {[Measures].[Jumlah Hadir],[Measures].[Total Durasi Menit],[Measures].[Rata-rata Durasi Menit]} on columns,
+  CrossJoin({[Waktu].[2026].Children}, {[Dokter].[Poli].Members}) on rows
+from [Kunjungan]
+----
+-- U8. Kunjungan per kelompok usia
+select {[Measures].[Jumlah Hadir]} on columns,
+  {[Kelompok Usia].[Kelompok Usia].Members} on rows
+from [Kunjungan]
+----
+-- U9. Pasien: kategori lalu status BPJS (drill-down dimensi Pasien)
+select {[Measures].[Jumlah Hadir]} on columns,
+  Hierarchize({[Pasien].[Kategori Pasien].Members, [Pasien].[Status BPJS].Members}) on rows
+from [Kunjungan]
+----
+-- U10. Slice (filter): hanya pasien BPJS, per poli
+select {[Measures].[Jumlah Hadir],[Measures].[Rata-rata Durasi Menit]} on columns,
+  {[Dokter].[Poli].Members} on rows
+from [Kunjungan]
+where ([Penjaminan].[BPJS Kesehatan])
+----
+-- U11. Top 5 dokter dengan kunjungan terbanyak
+select {[Measures].[Jumlah Hadir]} on columns,
+  TopCount({[Dokter].[Dokter].Members}, 5, [Measures].[Jumlah Hadir]) on rows
+from [Kunjungan]
+----
+-- U12. Peresepan: total semua
+select {[Measures].[Jumlah Obat],[Measures].[Nilai Obat],[Measures].[Jumlah Resep]} on columns
+from [Peresepan Obat]
+----
+-- U13. Peresepan: 5 obat dengan nilai tertinggi
+select {[Measures].[Jumlah Obat],[Measures].[Nilai Obat]} on columns,
+  TopCount({[Obat].[Obat].Members}, 5, [Measures].[Nilai Obat]) on rows
+from [Peresepan Obat]
+----
+-- U14. Peresepan: nilai obat per status pembayaran
+select {[Measures].[Nilai Obat]} on columns,
+  {[Status Pembayaran].[Status Pembayaran].Members} on rows
+from [Peresepan Obat]
+----
+-- U15. Peresepan: nilai obat per poli per penjaminan
+select {[Penjaminan].[Penjaminan].Members} on columns,
+  {[Dokter].[Poli].Members} on rows
+from [Peresepan Obat]
+where [Measures].[Nilai Obat]
+----
+-- U16. Diagnosis: total kasus
+select {[Measures].[Jumlah Kasus],[Measures].[Jumlah Dirujuk]} on columns
+from [Diagnosis Penyakit]
+----
+-- U17. Diagnosis: kelompok penyakit x kelompok usia (padanan query 5.3)
+select {[Kelompok Usia].[Kelompok Usia].Members} on columns,
+  {[Diagnosis].[Kelompok Penyakit].Members} on rows
+from [Diagnosis Penyakit]
+where [Measures].[Jumlah Kasus]
+----
+-- U18. Diagnosis: drill-down kelompok penyakit pernapasan ke diagnosis
+select {[Measures].[Jumlah Kasus]} on columns,
+  {[Diagnosis].[Penyakit saluran pernapasan].Children} on rows
+from [Diagnosis Penyakit]
+----
+-- U19. Diagnosis: jumlah kasus per kuartal 2026 dan jenis kelamin
+select {[Jenis Kelamin].[Jenis Kelamin].Members} on columns,
+  {[Waktu].[2026].Children} on rows
+from [Diagnosis Penyakit]
+where [Measures].[Jumlah Kasus]

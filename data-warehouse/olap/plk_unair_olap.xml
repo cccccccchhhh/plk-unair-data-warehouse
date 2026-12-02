@@ -1,0 +1,151 @@
+<Schema name="PLK UNAIR">
+  <Dimension type="TimeDimension" visible="true" highCardinality="false" name="Waktu">
+    <Hierarchy visible="true" hasAll="true" allMemberName="Semua Waktu" primaryKey="sk_waktu">
+      <Table name="dim_waktu">
+      </Table>
+      <Level name="Tahun" visible="true" column="tahun" type="Integer" uniqueMembers="true" levelType="TimeYears" hideMemberIf="Never">
+      </Level>
+      <Level name="Kuartal" visible="true" column="kuartal" type="Integer" uniqueMembers="false" levelType="TimeQuarters" hideMemberIf="Never">
+      </Level>
+      <Level name="Bulan" visible="true" column="bulan" nameColumn="nama_bulan" ordinalColumn="bulan" type="Integer" uniqueMembers="false" levelType="TimeMonths" hideMemberIf="Never">
+      </Level>
+      <Level name="Tanggal" visible="true" column="sk_waktu" nameColumn="tanggal" type="Numeric" uniqueMembers="true" levelType="TimeDays" hideMemberIf="Never">
+      </Level>
+    </Hierarchy>
+  </Dimension>
+  <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Dokter">
+    <Hierarchy visible="true" hasAll="true" allMemberName="Semua Dokter" primaryKey="sk_dokter">
+      <Table name="dim_dokter">
+      </Table>
+      <Level name="Poli" visible="true" column="nama_poli" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+      </Level>
+      <Level name="Dokter" visible="true" column="sk_dokter" nameColumn="nama_dokter" ordinalColumn="nama_dokter" type="Integer" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+      </Level>
+    </Hierarchy>
+  </Dimension>
+  <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Pasien">
+    <Hierarchy visible="true" hasAll="true" allMemberName="Semua Pasien" primaryKey="sk_pasien">
+      <Table name="dim_pasien">
+      </Table>
+      <Level name="Kategori Pasien" visible="true" column="kategori_pasien" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+      </Level>
+      <Level name="Status BPJS" visible="true" column="status_bpjs" type="String" uniqueMembers="false" levelType="Regular" hideMemberIf="Never">
+      </Level>
+    </Hierarchy>
+  </Dimension>
+  <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Jenis Kelamin">
+    <Hierarchy visible="true" hasAll="true" allMemberName="Semua Jenis Kelamin" primaryKey="sk_pasien">
+      <Table name="dim_pasien">
+      </Table>
+      <Level name="Jenis Kelamin" visible="true" column="jenis_kelamin" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+      </Level>
+    </Hierarchy>
+  </Dimension>
+  <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Obat">
+    <Hierarchy visible="true" hasAll="true" allMemberName="Semua Obat" primaryKey="sk_obat">
+      <Table name="dim_obat">
+      </Table>
+      <Level name="Satuan" visible="true" column="satuan" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+      </Level>
+      <Level name="Obat" visible="true" column="sk_obat" nameColumn="nama_obat" ordinalColumn="nama_obat" type="Integer" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+      </Level>
+    </Hierarchy>
+  </Dimension>
+  <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Diagnosis">
+    <Hierarchy visible="true" hasAll="true" allMemberName="Semua Diagnosis" primaryKey="sk_diagnosis">
+      <Table name="dim_diagnosis">
+      </Table>
+      <Level name="Kelompok Penyakit" visible="true" column="kelompok_penyakit" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+      </Level>
+      <Level name="Diagnosis" visible="true" column="sk_diagnosis" nameColumn="nama_diagnosis" ordinalColumn="kode_icd" type="Integer" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+      </Level>
+    </Hierarchy>
+  </Dimension>
+  <Cube name="Kunjungan" visible="true" cache="true" enabled="true">
+    <Table name="fact_kunjungan">
+    </Table>
+    <DimensionUsage source="Waktu" name="Waktu" visible="true" foreignKey="sk_waktu" highCardinality="false">
+    </DimensionUsage>
+    <DimensionUsage source="Dokter" name="Dokter" visible="true" foreignKey="sk_dokter" highCardinality="false">
+    </DimensionUsage>
+    <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Penjaminan">
+      <Hierarchy visible="true" hasAll="true" allMemberName="Semua Penjaminan">
+        <Level name="Penjaminan" visible="true" column="jenis_penjaminan" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Kelompok Usia">
+      <Hierarchy visible="true" hasAll="true" allMemberName="Semua Usia">
+        <Level name="Kelompok Usia" visible="true" column="kelompok_usia" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <DimensionUsage source="Pasien" name="Pasien" visible="true" foreignKey="sk_pasien" highCardinality="false">
+    </DimensionUsage>
+    <DimensionUsage source="Jenis Kelamin" name="Jenis Kelamin" visible="true" foreignKey="sk_pasien" highCardinality="false">
+    </DimensionUsage>
+    <Measure name="Jumlah Hadir" column="jumlah_hadir" formatString="#,###" aggregator="sum" visible="true">
+    </Measure>
+    <Measure name="Total Durasi Menit" column="durasi_layanan_menit" formatString="#,###" aggregator="sum" visible="true">
+    </Measure>
+    <CalculatedMember name="Rata-rata Durasi Menit" formatString="#,##0.0" dimension="Measures" visible="true">
+      <Formula>
+        <![CDATA[IIF([Measures].[Jumlah Hadir] = 0, NULL, [Measures].[Total Durasi Menit] / [Measures].[Jumlah Hadir])]]>
+      </Formula>
+    </CalculatedMember>
+  </Cube>
+  <Cube name="Peresepan Obat" visible="true" cache="true" enabled="true">
+    <Table name="fact_peresepan_obat">
+    </Table>
+    <DimensionUsage source="Waktu" name="Waktu" visible="true" foreignKey="sk_waktu" highCardinality="false">
+    </DimensionUsage>
+    <DimensionUsage source="Dokter" name="Dokter" visible="true" foreignKey="sk_dokter" highCardinality="false">
+    </DimensionUsage>
+    <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Penjaminan">
+      <Hierarchy visible="true" hasAll="true" allMemberName="Semua Penjaminan">
+        <Level name="Penjaminan" visible="true" column="jenis_penjaminan" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <DimensionUsage source="Obat" name="Obat" visible="true" foreignKey="sk_obat" highCardinality="false">
+    </DimensionUsage>
+    <DimensionUsage source="Pasien" name="Pasien" visible="true" foreignKey="sk_pasien" highCardinality="false">
+    </DimensionUsage>
+    <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Status Pembayaran">
+      <Hierarchy visible="true" hasAll="true" allMemberName="Semua Status">
+        <Level name="Status Pembayaran" visible="true" column="status_pembayaran" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <Measure name="Jumlah Obat" column="jumlah_obat" formatString="#,###" aggregator="sum" visible="true">
+    </Measure>
+    <Measure name="Nilai Obat" column="nilai_obat" formatString="Rp#,###" aggregator="sum" visible="true">
+    </Measure>
+    <Measure name="Jumlah Resep" column="prescription_id" formatString="#,###" aggregator="distinct-count" visible="true">
+    </Measure>
+  </Cube>
+  <Cube name="Diagnosis Penyakit" visible="true" cache="true" enabled="true">
+    <Table name="fact_diagnosis">
+    </Table>
+    <DimensionUsage source="Waktu" name="Waktu" visible="true" foreignKey="sk_waktu" highCardinality="false">
+    </DimensionUsage>
+    <DimensionUsage source="Dokter" name="Dokter" visible="true" foreignKey="sk_dokter" highCardinality="false">
+    </DimensionUsage>
+    <Dimension type="StandardDimension" visible="true" highCardinality="false" name="Kelompok Usia">
+      <Hierarchy visible="true" hasAll="true" allMemberName="Semua Usia">
+        <Level name="Kelompok Usia" visible="true" column="kelompok_usia" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <DimensionUsage source="Diagnosis" name="Diagnosis" visible="true" foreignKey="sk_diagnosis" highCardinality="false">
+    </DimensionUsage>
+    <DimensionUsage source="Pasien" name="Pasien" visible="true" foreignKey="sk_pasien" highCardinality="false">
+    </DimensionUsage>
+    <DimensionUsage source="Jenis Kelamin" name="Jenis Kelamin" visible="true" foreignKey="sk_pasien" highCardinality="false">
+    </DimensionUsage>
+    <Measure name="Jumlah Kasus" column="jumlah_kasus" formatString="#,###" aggregator="sum" visible="true">
+    </Measure>
+    <Measure name="Jumlah Dirujuk" column="dirujuk" formatString="#,###" aggregator="sum" visible="true">
+    </Measure>
+  </Cube>
+</Schema>
