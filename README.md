@@ -12,7 +12,7 @@ Project mata kuliah Basis Data (Kelompok B): data warehouse untuk Sistem Pusat L
 
 | Folder / berkas | Isi |
 |---|---|
-| `laporan/` | Laporan akhir dan laporan step-by-step (.docx dan .pdf) |
+| `laporan/` | Laporan project (format laporan kelompok), laporan akhir, dan laporan step-by-step (.docx dan .pdf) |
 | `PLK_Laravel_update_DW.zip` | Proyek Laravel lengkap (tanpa `vendor`, `node_modules`, dan `.env`) |
 | `data-warehouse/pentaho/` | `etl_plk_unair_dw.kjb`, 5 ktr dimensi, 3 ktr fakta, DDL, README |
 | `data-warehouse/olap/` | Skema cube `plk_unair_olap.xml` dan 19 query uji `uji_mdx.mdx` |
